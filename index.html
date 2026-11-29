@@ -849,6 +849,8 @@ function renderResumo(){
     <section class="cartao"><h2>Em estoque agora</h2>${tabela(emEstoque)}</section>
     ${aCaminho.length ? `<section class="cartao"><h2>A caminho para o estoque</h2>${tabela(aCaminho)}
       <p class="nota">Pedidos com “Estoque” no cliente que ainda não chegaram.</p></section>` : ''}
+    <section class="cartao"><h2>Estoque geral</h2>${tabela([...emEstoque, ...aCaminho])}
+      <p class="nota">Soma das máquinas em estoque agora com as que estão a caminho.</p></section>
     <section class="cartao"><h2>Pedidos por status</h2><div class="barras">
       ${listas.status.map(s => { const n = c[nomeStatus(s)]||0; return `<div class="l"><span>${esc(emojiStatus(s))} ${esc(nomeStatus(s))}</span>
         <span class="t"><i style="width:${n/maxS*100}%;--cor:${corStatus(s)}"></i></span><b class="num" style="text-align:right">${n}</b></div>`; }).join('')}
