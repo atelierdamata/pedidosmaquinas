@@ -68,7 +68,13 @@ main{max-width:760px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-botto
 .etapa[aria-pressed="true"]{background:var(--mata);border-color:var(--mata);color:var(--on-mata)}
 .etapa[aria-pressed="true"] span{color:var(--on-mata);opacity:.8}
 
-.busca{position:relative;margin:0 0 12px}
+.busca{position:relative;margin:0 0 12px;display:flex;gap:8px;align-items:center}
+.busca .campo-b{position:relative;flex:1;min-width:0}
+.busca input::-webkit-search-cancel-button{display:none}
+.limpar-busca{flex:0 0 auto;height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.limpar-busca:hover:not(:disabled){background:var(--surface-2)}
+.limpar-busca:disabled{color:var(--muted);opacity:.5;cursor:default}
 .busca input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 14px 0 40px;font-size:16px}
 .busca svg{position:absolute;left:13px;top:13px;width:20px;height:20px;color:var(--muted)}
 
@@ -237,13 +243,83 @@ tfoot td{font-weight:800;border-bottom:0}
   .etapa{min-width:0;padding:8px 12px 8px 14px;display:flex;align-items:baseline;gap:8px}
   .etapa b{font-size:18px;display:inline}
   .etapa span{display:inline}
-  .busca{max-width:520px}
+  .busca{max-width:620px}
   body.desk .lista{display:none}
   body.desk .tabela-wrap{display:block}
   #telaResumo{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
   #telaResumo[hidden]{display:none}
   #telaResumo .cheio{grid-column:1/-1}
 }
+/* ---------- relatório (painel de opções) ---------- */
+.rel-sec{margin-bottom:18px}
+.rel-sec>.rot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;margin-bottom:8px}
+.rel-sec>.rot small{font-weight:500;color:var(--muted)}
+.rel-atalhos{display:flex;gap:12px}
+.rel-atalhos button{border:0;background:none;padding:0;color:var(--folha);font-weight:700;font-size:13px;cursor:pointer}
+.opcoes.mini span{padding:7px 11px;font-size:14px}
+.periodo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.periodo input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:8px 10px;font-size:15px}
+.periodo label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.rel-conta{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--folha) 12%,var(--surface));font-weight:700}
+.rel-conta.zero{background:color-mix(in srgb,var(--erro) 12%,var(--surface));color:var(--erro)}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:600;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--mata)}
+.icone.rel{width:auto;padding:0 12px;display:inline-flex;gap:6px;font-weight:700;font-size:14px;color:var(--ink)}
+.icone.rel svg{width:20px;height:20px}
+@media (max-width:420px){ .icone.rel span{display:none} .icone.rel{width:42px;padding:0;justify-content:center} }
+
+/* ---------- relatório (impressão / PDF) ---------- */
+#relatorio{display:none}
+@media print{
+  @page{size:A4 landscape;margin:12mm 11mm 14mm;
+    @bottom-left{content:"Atelier da Mata · Relatório de status de máquinas";font:8pt Manrope,sans-serif;color:#666}
+    @bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Manrope,sans-serif;color:#666}}
+  html,body{height:auto;background:#fff!important;color:#111!important}
+  body>*:not(#relatorio){display:none!important}
+  #relatorio{display:block;font:9pt/1.35 Manrope,system-ui,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#relatorio .r-cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #2C3A2E;padding-bottom:6px;margin-bottom:8px}
+#relatorio .r-marca{font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#5E7F4E;font-weight:800}
+#relatorio h1{font-size:16pt;margin:2px 0 0;letter-spacing:-.01em;color:#1C221D}
+#relatorio .r-para{display:inline-block;margin-left:8px;font-size:9pt;font-weight:700;padding:2px 8px;border-radius:5px;background:#2C3A2E;color:#fff;vertical-align:middle}
+#relatorio .r-emit{text-align:right;font-size:8.5pt;color:#444}
+#relatorio .r-emit b{font-size:11pt;color:#111}
+#relatorio .r-filtros{font-size:8pt;color:#444;margin:0 0 10px;padding:5px 8px;background:#F2F4EF;border-radius:4px}
+#relatorio .r-filtros b{color:#111}
+#relatorio .r-kpis{display:flex;gap:8px;margin-bottom:10px}
+#relatorio .r-kpis div{flex:1;border:1px solid #D6DBD2;border-radius:6px;padding:6px 9px}
+#relatorio .r-kpis b{display:block;font-size:14pt;letter-spacing:-.02em}
+#relatorio .r-kpis span{font-size:7.5pt;color:#555;text-transform:uppercase;letter-spacing:.04em}
+#relatorio .r-kpis .alerta{border-color:#A84B3B;background:#FBEEEB}
+#relatorio .r-kpis .alerta b{color:#A84B3B}
+#relatorio .r-resumos{display:flex;gap:14px;margin-bottom:12px;align-items:flex-start;break-inside:avoid}
+#relatorio .r-resumos>div{flex:1}
+#relatorio h2{font-size:10.5pt;margin:0 0 4px;color:#1C221D}
+#relatorio h3{font-size:10pt;margin:12px 0 4px;padding:4px 8px;background:#E8ECE4;border-left:4px solid var(--c,#2C3A2E);border-radius:2px;break-after:avoid}
+#relatorio h3 small{font-weight:600;color:#555;margin-left:6px}
+#relatorio table{border-collapse:collapse;width:100%;font-size:8.5pt}
+#relatorio .det{table-layout:fixed}
+#relatorio th,#relatorio td{text-align:left}
+#relatorio td{overflow-wrap:anywhere}
+#relatorio th,#relatorio td.n,#relatorio td.dt{white-space:nowrap;overflow-wrap:normal}
+#relatorio th{font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em;color:#555;text-align:left;padding:4px 5px;border-bottom:1.5px solid #888}
+#relatorio td{padding:4px 5px;border-bottom:.5px solid #D6DBD2;vertical-align:top}
+#relatorio tbody tr:nth-child(even) td{background:#F7F8F5}
+#relatorio tr{break-inside:avoid}
+#relatorio thead{display:table-header-group}
+#relatorio .n{text-align:right;font-variant-numeric:tabular-nums}
+#relatorio .c{text-align:center}
+#relatorio .cx{width:14px;height:14px;border:1.2px solid #333;border-radius:2px;display:inline-block}
+#relatorio .tag{font-size:7.5pt;font-weight:800;padding:1px 5px;border-radius:3px;margin-left:4px;white-space:nowrap}
+#relatorio .tag.atr{background:#FBEEEB;color:#A84B3B;border:.5px solid #A84B3B}
+#relatorio .tag.bre{background:#EEF3EA;color:#4F7A3F;border:.5px solid #4F7A3F}
+#relatorio .obs{color:#444;font-size:8pt;max-width:220px}
+#relatorio .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8pt}
+#relatorio tfoot td{font-weight:800;border-top:1.5px solid #888;border-bottom:0}
+#relatorio .r-assin{display:flex;gap:30px;margin-top:22px;break-inside:avoid;font-size:9pt}
+#relatorio .r-assin div{flex:1;border-top:1px solid #333;padding-top:4px;color:#444}
+#relatorio .r-leg{font-size:7.5pt;color:#555;margin-top:8px}
+#relatorio .vz{color:#999}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -252,6 +328,9 @@ tfoot td{font-weight:800;border-bottom:0}
 <header>
   <div class="topo">
     <h1>Pedidos<small id="sub">Máquinas de aromatização</small></h1>
+    <button class="icone rel" id="btnRelatorio" aria-label="Gerar relatório em PDF" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Relatório</span>
+    </button>
     <button class="icone" id="btnAtualizar" aria-label="Atualizar lista">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
     </button>
@@ -282,8 +361,9 @@ tfoot td{font-weight:800;border-bottom:0}
     <p class="offline" id="offline" hidden></p>
     <div class="faixa" id="faixa" role="group" aria-label="Filtrar por status"></div>
     <div class="busca">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="busca" type="search" placeholder="Cliente, rastreio, modelo…" aria-label="Buscar pedidos" autocomplete="off">
+      <div class="campo-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="busca" type="search" placeholder="Cliente, rastreio, modelo…" aria-label="Buscar pedidos" autocomplete="off"></div>
+      <button type="button" class="limpar-busca" id="limparBusca" disabled aria-label="Limpar pesquisa">✕ Limpar</button>
     </div>
     <p class="dica-busca" id="dicaBusca" hidden></p>
     <ul class="lista" id="lista"></ul>
@@ -308,6 +388,7 @@ tfoot td{font-weight:800;border-bottom:0}
 
 <dialog id="painel"><div class="painel" id="painelConteudo"></div></dialog>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<div id="relatorio"></div>
 
 <script>
 (() => {
@@ -406,6 +487,7 @@ async function carregar(silencioso){
 function mostrarTela(id){
   ['telaConfig','telaPedidos','telaResumo'].forEach(t => $('#'+t).hidden = t !== id);
   $('#barra').hidden = id === 'telaConfig';
+  $('#btnRelatorio').hidden = id === 'telaConfig';
   document.querySelectorAll('.aba').forEach(a => { if (a.dataset.tela === id) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if (id === 'telaResumo') renderResumo();
   try{ history.replaceState(null,'', id==='telaResumo' ? '#resumo' : '#'); }catch(e){}
@@ -552,7 +634,7 @@ $('#tabelaWrap').addEventListener('click', e => {
 $('#tabelaWrap').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-linha]'); if (tr && e.key === 'Enter') abrirDetalhe(Number(tr.dataset.linha)); });
 mqDesk.addEventListener('change', () => { limite = porPagina(); renderLista(); });
 $('#telaResumo').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return;
-  filtro = b.dataset.ir; termo = ''; $('#busca').value = ''; limite = porPagina(); mostrarTela('telaPedidos'); renderTudo(); });
+  filtro = b.dataset.ir; termo = ''; $('#busca').value = ''; $('#limparBusca').disabled = true; limite = porPagina(); mostrarTela('telaPedidos'); renderTudo(); });
 
 function renderTudo(){
   renderFaixa(); renderLista();
@@ -909,7 +991,12 @@ $('#cfgDemo').addEventListener('click', () => { demo = true; pedidos = dadosDemo
 
 /* ---------- eventos ---------- */
 $('#faixa').addEventListener('click', e => { const b = e.target.closest('.etapa'); if (!b) return; filtro = b.dataset.f; limite = porPagina(); renderFaixa(); renderLista(); });
-$('#busca').addEventListener('input', e => { termo = e.target.value; limite = porPagina(); renderLista(); });
+const atualizarLimpar = () => { $('#limparBusca').disabled = !$('#busca').value; };
+$('#busca').addEventListener('input', e => { termo = e.target.value; limite = porPagina(); atualizarLimpar(); renderLista(); });
+$('#busca').addEventListener('keydown', e => { if (e.key === 'Escape' && $('#busca').value) $('#limparBusca').click(); });
+$('#limparBusca').addEventListener('click', () => {
+  $('#busca').value = ''; termo = ''; limite = porPagina(); atualizarLimpar(); renderLista(); $('#busca').focus();
+});
 $('#lista').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) abrirDetalhe(Number(b.dataset.linha)); });
 $('#maisItens').addEventListener('click', () => { limite += porPagina(); renderLista(); });
 $('#btnAtualizar').addEventListener('click', () => { if (cfg || demo) carregar(); });
@@ -917,14 +1004,242 @@ $('#btnConfig').addEventListener('click', abrirConfig);
 $('#btnNovo').addEventListener('click', () => abrirFormulario(null, 'novo'));
 document.querySelectorAll('.aba').forEach(a => a.addEventListener('click', () => mostrarTela(a.dataset.tela)));
 
+/* ---------- relatório em PDF ---------- */
+const PRESET_REL = {
+  embalagem:{ valores:false, obs:true, conferir:true, agrupar:'status', ordenar:'chegadaEst' },
+  gerencia:{ valores:true, obs:true, conferir:false, agrupar:'status', ordenar:'chegadaEst' }
+};
+const ABERTOS_REL = [...ANTES_DE_CHEGAR, 'Chegou na loja'];
+const diasAte = iso => Math.round((new Date(iso) - new Date(hojeISO())) / 864e5);
+const dataCurta = iso => iso ? dataBR(iso).replace(/\/20(\d\d)$/,'/$1') : '';
+let relCfg = null;
+
+function relPadrao(){
+  const salvo = ls.get('pm_rel');
+  return Object.assign({ para:'embalagem', status:ABERTOS_REL.slice(), modelos:[], cores:[], entregas:[], perfis:[],
+    compraDe:'', compraAte:'', estDe:'', estAte:'', chegou:'todos', efDe:'', efAte:'' }, PRESET_REL.embalagem, salvo || {});
+}
+
+function filtrarRel(c){
+  const dentro = (v, de, ate) => (!de || (v && v >= de)) && (!ate || (v && v <= ate));
+  return pedidos.filter(p =>
+    c.status.includes(nomeStatus(p.status)) &&
+    (!c.modelos.length || c.modelos.includes(p.modelo)) &&
+    (!c.cores.length || c.cores.includes(p.cor)) &&
+    (!c.entregas.length || c.entregas.includes(p.entrega)) &&
+    (!c.perfis.length || c.perfis.includes(p.perfil)) &&
+    dentro(p.data, c.compraDe, c.compraAte) &&
+    dentro(p.chegadaEst, c.estDe, c.estAte) &&
+    (c.chegou === 'todos' || (c.chegou === 'sim' ? !!p.chegadaEf : !p.chegadaEf)) &&
+    dentro(p.chegadaEf, c.efDe, c.efAte));
+}
+
+function abrirRelatorio(){
+  relCfg = relPadrao();
+  const c = relCfg;
+  const chips = (nome, valores, marcados, rot = v => v) => `<div class="opcoes mini">${valores.map(v =>
+    `<label><input type="checkbox" name="${nome}" value="${esc(v)}" ${marcados.includes(v)?'checked':''}><span>${esc(rot(v))}</span></label>`).join('')}</div>`;
+  const radios = (nome, pares, atual) => `<div class="opcoes mini" role="radiogroup">${pares.map(([v,r]) =>
+    `<label><input type="radio" name="${nome}" value="${v}" ${v===atual?'checked':''}><span>${r}</span></label>`).join('')}</div>`;
+  const periodo = (a, b, va, vb) => `<div class="periodo"><div><label for="r-${a}">De</label><input type="date" id="r-${a}" name="${a}" value="${esc(va)}"></div>
+    <div><label for="r-${b}">Até</label><input type="date" id="r-${b}" name="${b}" value="${esc(vb)}"></div></div>`;
+  const todas = '<small>nenhum marcado = todos</small>';
+  abrirPainel(`
+    <div class="painel-topo"><h2>Relatório em PDF</h2>
+      <button class="icone" data-acao="fechar" aria-label="Fechar">${svgFechar}</button></div>
+    <form class="painel-corpo" id="formRel" novalidate>
+      <div class="rel-sec"><span class="rot">Para quem é o relatório</span>
+        ${radios('para', [['embalagem','📦 Embalagem'],['gerencia','📊 Gerência']], c.para)}
+        <p class="nota" style="margin-top:6px">Embalagem sai sem valores e com coluna de conferência. Gerência inclui custo, venda e margem.</p></div>
+      <div class="rel-sec"><span class="rot">Status <span class="rel-atalhos">
+        <button type="button" data-rel-st="abertos">Em aberto</button><button type="button" data-rel-st="todos">Todos</button><button type="button" data-rel-st="nenhum">Nenhum</button></span></span>
+        ${chips('status', listas.status.map(nomeStatus), c.status, n => `${emojiStatus(statusCompleto(n))} ${n}`)}</div>
+      <div class="rel-sec"><span class="rot">Modelo ${todas}</span>${chips('modelos', listas.modelos, c.modelos)}</div>
+      <div class="rel-sec"><span class="rot">Cor ${todas}</span>${chips('cores', listas.cores, c.cores)}</div>
+      <div class="dupla">
+        <div class="rel-sec"><span class="rot">Chega em</span>${chips('entregas', listas.entregas, c.entregas)}</div>
+        <div class="rel-sec"><span class="rot">Perfil</span>${chips('perfis', listas.perfis, c.perfis)}</div></div>
+      <div class="rel-sec"><span class="rot">Data da compra</span>${periodo('compraDe','compraAte',c.compraDe,c.compraAte)}</div>
+      <div class="rel-sec"><span class="rot">Chegada estimada</span>${periodo('estDe','estAte',c.estDe,c.estAte)}</div>
+      <div class="rel-sec"><span class="rot">Chegou</span>
+        ${radios('chegou', [['todos','Tanto faz'],['nao','Ainda não chegou'],['sim','Já chegou']], c.chegou)}
+        <div style="margin-top:8px">${periodo('efDe','efAte',c.efDe,c.efAte)}</div></div>
+      <div class="dupla">
+        <div class="rel-sec"><span class="rot">Agrupar por</span>${radios('agrupar', [['status','Status'],['modelo','Modelo'],['entrega','Chega em'],['nada','Sem grupo']], c.agrupar)}</div>
+        <div class="rel-sec"><span class="rot">Ordenar por</span>${radios('ordenar', [['chegadaEst','Chegada est.'],['data','Compra'],['chegadaEf','Chegou'],['cliente','Cliente']], c.ordenar)}</div></div>
+      <div class="rel-sec"><span class="rot">Incluir no relatório</span>
+        <label class="chk"><input type="checkbox" name="valores" ${c.valores?'checked':''}> Valores (custo, venda e margem)</label>
+        <label class="chk"><input type="checkbox" name="obs" ${c.obs?'checked':''}> Observações</label>
+        <label class="chk"><input type="checkbox" name="conferir" ${c.conferir?'checked':''}> Coluna de conferência e assinatura</label></div>
+    </form>
+    <div class="painel-rodape" style="flex-direction:column;gap:0">
+      <p class="rel-conta" id="relConta"></p>
+      <div style="display:flex;gap:10px"><button class="btn" type="button" data-acao="rel-limpar">Limpar filtros</button>
+      <button class="btn prim" type="button" data-acao="rel-gerar" id="relGerar">Gerar PDF</button></div>
+    </div>`);
+  lerFormRel();
+}
+
+function lerFormRel(){
+  const f = $('#formRel'); if (!f) return;
+  const fd = new FormData(f);
+  Object.assign(relCfg, {
+    para: fd.get('para'), status: fd.getAll('status'), modelos: fd.getAll('modelos'), cores: fd.getAll('cores'),
+    entregas: fd.getAll('entregas'), perfis: fd.getAll('perfis'),
+    compraDe: fd.get('compraDe'), compraAte: fd.get('compraAte'), estDe: fd.get('estDe'), estAte: fd.get('estAte'),
+    chegou: fd.get('chegou'), efDe: fd.get('efDe'), efAte: fd.get('efAte'),
+    agrupar: fd.get('agrupar'), ordenar: fd.get('ordenar'),
+    valores: !!fd.get('valores'), obs: !!fd.get('obs'), conferir: !!fd.get('conferir')
+  });
+  const n = filtrarRel(relCfg).length;
+  const el = $('#relConta');
+  el.textContent = n ? `${n} ${n===1?'pedido será incluído':'pedidos serão incluídos'} no relatório` : 'Nenhum pedido com esses filtros';
+  el.classList.toggle('zero', !n); $('#relGerar').disabled = !n;
+}
+
+function descreverFiltros(c){
+  const lista = (rot, arr) => arr.length ? `<b>${rot}:</b> ${arr.map(esc).join(', ')}` : null;
+  const per = (rot, de, ate) => (de||ate) ? `<b>${rot}:</b> ${de?dataBR(de):'início'} a ${ate?dataBR(ate):'hoje'}` : null;
+  const st = c.status.length === listas.status.length ? '<b>Status:</b> todos' : lista('Status', c.status);
+  return [st, lista('Modelo', c.modelos), lista('Cor', c.cores), lista('Chega em', c.entregas), lista('Perfil', c.perfis),
+    per('Compra', c.compraDe, c.compraAte), per('Chegada est.', c.estDe, c.estAte),
+    c.chegou === 'sim' ? '<b>Chegou:</b> sim' : c.chegou === 'nao' ? '<b>Chegou:</b> ainda não' : null,
+    per('Chegou em', c.efDe, c.efAte)].filter(Boolean).join(' &nbsp;·&nbsp; ');
+}
+
+function montarRelatorio(c){
+  const itens = filtrarRel(c);
+  const agora = new Date();
+  const vz = '<span class="vz">—</span>';
+  const ordenarPor = (a, b) => {
+    if (c.ordenar === 'cliente') return String(a.cliente||'').localeCompare(String(b.cliente||''), 'pt-BR');
+    const va = a[c.ordenar] || '9999', vb = b[c.ordenar] || '9999';
+    return va < vb ? -1 : va > vb ? 1 : (a.linha - b.linha);
+  };
+  // grupos
+  let grupos;
+  if (c.agrupar === 'nada') grupos = [['', itens]];
+  else {
+    const chave = p => c.agrupar === 'status' ? nomeStatus(p.status) : (p[c.agrupar] || 'Não informado');
+    const ordemG = c.agrupar === 'status' ? listas.status.map(nomeStatus) : c.agrupar === 'modelo' ? listas.modelos : listas.entregas;
+    const m = new Map(); itens.forEach(p => { const k = chave(p); if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+    grupos = [...m.entries()].sort((a,b) => { const ia = ordemG.indexOf(a[0]), ib = ordemG.indexOf(b[0]); return (ia<0?99:ia) - (ib<0?99:ib); });
+  }
+  grupos.forEach(g => g[1].sort(ordenarPor));
+
+  // indicadores
+  const naoChegou = itens.filter(p => !p.chegadaEf && ANTES_DE_CHEGAR.includes(nomeStatus(p.status)));
+  const atrasados = itens.filter(atrasado).length;
+  const em7 = naoChegou.filter(p => p.chegadaEst && diasAte(p.chegadaEst) >= 0 && diasAte(p.chegadaEst) <= 7).length;
+  const semPrev = naoChegou.filter(p => !p.chegadaEst).length;
+  const chegaram = itens.filter(p => p.chegadaEf || ['Chegou na loja','Entregue ao cliente','Em estoque'].includes(nomeStatus(p.status))).length;
+  const soma = (arr, f) => arr.reduce((s,p) => s + (f(p) || 0), 0);
+  const kpis = [
+    ['Pedidos no relatório', itens.length],
+    ['Ainda não chegaram', naoChegou.length],
+    ['Chegam em até 7 dias', em7],
+    ['Atrasados', atrasados, atrasados ? 'alerta' : ''],
+    ['Sem previsão de chegada', semPrev],
+    ['Já chegaram', chegaram]
+  ];
+  if (c.valores) kpis.push(['Custo total', brl(soma(itens, custoTotal))], ['Margem (já vendidos)', brl(soma(itens, margemDe))]);
+
+  // resumo por status e por modelo x cor
+  const porStatus = listas.status.map(nomeStatus).map(s => [s, itens.filter(p => nomeStatus(p.status) === s)]).filter(x => x[1].length);
+  const modelos = listas.modelos.filter(m => itens.some(p => p.modelo === m));
+  const cores = listas.cores.filter(cr => itens.some(p => p.cor === cr));
+  const resumoStatus = `<div><h2>Por status</h2><table><thead><tr><th>Status</th><th class="n">Qtd</th><th class="n">Atrasados</th><th class="n">Próxima chegada</th></tr></thead><tbody>
+    ${porStatus.map(([s, arr]) => { const prox = arr.filter(p => p.chegadaEst && !p.chegadaEf).map(p => p.chegadaEst).sort()[0];
+      return `<tr><td>${esc(emojiStatus(statusCompleto(s)))} ${esc(s)}</td><td class="n">${arr.length}</td><td class="n">${arr.filter(atrasado).length || vz}</td><td class="n">${prox ? dataBR(prox) : vz}</td></tr>`; }).join('')}
+    </tbody><tfoot><tr><td>Total</td><td class="n">${itens.length}</td><td class="n">${atrasados || '—'}</td><td></td></tr></tfoot></table></div>`;
+  const resumoModelo = modelos.length ? `<div><h2>Por modelo e cor</h2><table><thead><tr><th>Modelo</th>${cores.map(cr => `<th class="n">${esc(cr)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
+    ${modelos.map(m => `<tr><td>${esc(m)}</td>${cores.map(cr => { const k = itens.filter(p => p.modelo===m && p.cor===cr).length; return `<td class="n">${k || vz}</td>`; }).join('')}<td class="n"><b>${itens.filter(p => p.modelo===m).length}</b></td></tr>`).join('')}
+    </tbody></table></div>` : '';
+
+  // colunas do detalhe
+  const prev = p => {
+    if (!p.chegadaEst) return vz;
+    let t = '';
+    if (atrasado(p)) t = `<span class="tag atr">ATRASADO ${diasAtraso(p)}d</span>`;
+    else if (!p.chegadaEf && ANTES_DE_CHEGAR.includes(nomeStatus(p.status))) { const d = diasAte(p.chegadaEst); if (d >= 0 && d <= 7) t = `<span class="tag bre">${d===0?'HOJE':'em '+d+'d'}</span>`; }
+    return dataCurta(p.chegadaEst) + t;
+  };
+  const cols = [
+    c.conferir && ['✓', p => '<span class="cx"></span>', 'c', 7],
+    ['#', p => esc(p.num ?? ''), 'n', 8],
+    ['Cliente', p => `<b>${esc(p.cliente || 'Sem cliente')}</b>`, '', 31],
+    c.agrupar !== 'status' && ['Status', p => `${esc(emojiStatus(p.status))} ${esc(nomeStatus(p.status))}`, '', 34],
+    ['Modelo', p => esc(p.modelo || '') || vz, '', 16],
+    ['Cor', p => esc(p.cor || '') || vz, '', 13],
+    ['Chega em', p => esc(p.entrega || '') || vz, 'c', 16],
+    ['Perfil', p => esc(p.perfil || '') || vz, 'c', 12],
+    ['Compra', p => p.data ? dataCurta(p.data) : vz, 'dt', 15],
+    ['Chegada est.', prev, '', 30],
+    ['Chegou', p => p.chegadaEf ? dataCurta(p.chegadaEf) : vz, 'dt', 14],
+    ['Rastreio', p => p.rastreio ? `<span class="mono">${esc(p.rastreio)}</span>` : vz, '', 28],
+    c.valores && ['Custo', p => p.custo!=null ? brl(custoTotal(p)) : vz, 'n', 19],
+    c.valores && ['Venda', p => p.preco!=null ? brl(p.preco) : vz, 'n', 19],
+    c.valores && ['Margem', p => margemDe(p)!=null ? brl(margemDe(p)) : vz, 'n', 19],
+    c.obs && ['Observação', p => p.obs ? `<span class="obs">${esc(p.obs)}</span>` : '', 'obs', 36]
+  ].filter(Boolean);
+  const thead = `<colgroup>${cols.map(x => `<col style="width:${x[3]}mm">`).join('')}</colgroup><thead><tr>${cols.map(([r,,cl]) => `<th class="${cl==='obs'?'':cl||''}">${r}</th>`).join('')}</tr></thead>`;
+  const rodapeValores = arr => {
+    if (!c.valores) return '';
+    const idx = cols.findIndex(x => x[0] === 'Custo');
+    return `<tfoot><tr><td colspan="${idx}">Subtotal (${arr.length})</td><td class="n">${brl(soma(arr, custoTotal))}</td><td class="n">${brl(soma(arr, p => p.preco))}</td><td class="n">${brl(soma(arr, margemDe))}</td>${c.obs?'<td></td>':''}</tr></tfoot>`;
+  };
+  const tituloGrupo = k => c.agrupar === 'status' ? `${esc(emojiStatus(statusCompleto(k)))} ${esc(k)}` : c.agrupar === 'entrega' ? `Chega em ${esc(k)}` : esc(k);
+  const corGrupo = k => c.agrupar === 'status' ? (getComputedStyle(document.documentElement).getPropertyValue(STATUS_COR[k] || '--line').trim() || '#2C3A2E') : '#2C3A2E';
+  const detalhe = grupos.map(([k, arr]) => `
+    ${k ? `<h3 style="--c:${corGrupo(k)}">${tituloGrupo(k)}<small>${arr.length} ${arr.length===1?'pedido':'pedidos'}</small></h3>` : '<h2 style="margin-top:12px">Pedidos</h2>'}
+    <table class="det">${thead}<tbody>${arr.map(p => `<tr>${cols.map(([,f,cl]) => `<td class="${cl==='obs'?'':cl||''}">${f(p)}</td>`).join('')}</tr>`).join('')}</tbody>${rodapeValores(arr)}</table>`).join('');
+
+  const para = c.para === 'gerencia' ? 'Gerência' : 'Embalagem';
+  $('#relatorio').innerHTML = `
+    <div class="r-cab"><div><div class="r-marca">Atelier da Mata</div>
+      <h1>Relatório de status de máquinas <span class="r-para">${para}</span></h1></div>
+      <div class="r-emit">Emitido em <b>${agora.toLocaleDateString('pt-BR')}</b> às ${agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}<br>${demo ? 'Dados de demonstração' : 'Dados da planilha de pedidos'}</div></div>
+    <p class="r-filtros">${descreverFiltros(c)}</p>
+    <div class="r-kpis">${kpis.map(([r,v,cl]) => `<div class="${cl||''}"><b>${v}</b><span>${r}</span></div>`).join('')}</div>
+    <div class="r-resumos">${resumoStatus}${resumoModelo}</div>
+    ${detalhe}
+    <p class="r-leg"><b>Legenda:</b> ATRASADO = a chegada estimada já passou e a máquina ainda não chegou · em Xd = chegada prevista nos próximos 7 dias · ST = São Tiago · BH = Belo Horizonte. Datas no formato dd/mm/aa.</p>
+    ${c.conferir ? `<div class="r-assin"><div>Conferido por</div><div>Data da conferência</div><div>Observações da embalagem</div></div>` : ''}`;
+  return { itens, para };
+}
+
+function gerarRelatorio(){
+  lerFormRel();
+  const { itens, para } = montarRelatorio(relCfg);
+  if (!itens.length) return;
+  ls.set('pm_rel', relCfg);
+  fecharPainel();
+  const tituloAntigo = document.title;
+  document.title = `Relatorio maquinas ${para} ${hojeISO()}`;
+  const voltar = () => { document.title = tituloAntigo; window.removeEventListener('afterprint', voltar); };
+  window.addEventListener('afterprint', voltar);
+  setTimeout(() => window.print(), 150);
+}
+
+$('#btnRelatorio').addEventListener('click', abrirRelatorio);
+$('#painelConteudo').addEventListener('change', e => { if (e.target.closest('#formRel')){
+  if (e.target.name === 'para'){ const pr = PRESET_REL[e.target.value];
+    ['valores','obs','conferir'].forEach(k => { const i = $('#formRel').elements[k]; if (i) i.checked = pr[k]; }); }
+  lerFormRel(); } });
+$('#painelConteudo').addEventListener('input', e => { if (e.target.closest('#formRel') && e.target.type === 'date') lerFormRel(); });
 $('#painelConteudo').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.relSt){ const alvo = b.dataset.relSt;
+    document.querySelectorAll('#formRel input[name="status"]').forEach(i => i.checked = alvo === 'todos' || (alvo === 'abertos' && ABERTOS_REL.includes(i.value)));
+    lerFormRel(); return; }
   const linha = Number(b.dataset.linha || $('#painelConteudo').dataset.linha);
   if (b.dataset.status) return mudarStatus(linha, b.dataset.status);
   if (b.dataset.copiar){ try{ await navigator.clipboard.writeText(b.dataset.copiar); aviso('Código copiado'); }catch(_){ aviso('Não foi possível copiar', true); } return; }
   const p = pedidos.find(x => x.linha === linha);
   switch (b.dataset.acao){
     case 'fechar': fecharPainel(); break;
+    case 'rel-gerar': gerarRelatorio(); break;
+    case 'rel-limpar': ls.del('pm_rel'); abrirRelatorio(); break;
     case 'voltar': abrirDetalhe(linha); break;
     case 'editar': abrirFormulario(p, 'editar'); break;
     case 'duplicar': abrirFormulario(p, 'duplicar'); break;
