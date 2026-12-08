@@ -205,7 +205,12 @@ tfoot td{font-weight:800;border-bottom:0}
 .aviso.erro{background:var(--erro);color:#fff}
 .offline{font-size:13px;color:var(--ambar);margin:0 0 10px;font-weight:600}
 /* tabela (computador) */
-.tabela-wrap{display:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:auto}
+.tabela-wrap{display:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow-x:scroll;overflow-y:auto;
+  max-height:var(--alt-tab,70vh);scrollbar-width:auto;scrollbar-color:var(--muted) var(--surface-2)}
+.tabela-wrap::-webkit-scrollbar{height:14px;width:12px}
+.tabela-wrap::-webkit-scrollbar-track{background:var(--surface-2);border-radius:0 0 16px 16px}
+.tabela-wrap::-webkit-scrollbar-thumb{background:var(--muted);border-radius:8px;border:3px solid var(--surface-2)}
+.tabela-wrap::-webkit-scrollbar-thumb:hover{background:var(--ink)}
 .tabela{font-size:14px;white-space:nowrap}
 .tabela th,.tabela td{padding:9px 9px;text-align:left}
 .tabela td.r,.tabela th.r{text-align:right}
@@ -219,7 +224,12 @@ tfoot td{font-weight:800;border-bottom:0}
 .tabela .pill{font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;margin-left:6px}
 .tabela .pill.alerta{background:color-mix(in srgb,var(--erro) 16%,transparent);color:var(--erro)}
 .tabela .pill.aviso-preco{background:color-mix(in srgb,var(--ambar) 18%,transparent);color:var(--ambar)}
-.tabela td:nth-child(9){font-size:13px}
+.tabela td:nth-child(10){font-size:13px}
+/* # e Cliente fixos ao rolar para o lado */
+.tabela th:nth-child(1),.tabela td:nth-child(1){position:sticky;left:0;width:48px;min-width:48px;max-width:48px;background:var(--surface);z-index:2}
+.tabela th:nth-child(2),.tabela td:nth-child(2){position:sticky;left:48px;background:var(--surface);z-index:2;box-shadow:inset -1px 0 0 var(--line)}
+.tabela thead th:nth-child(-n+2){z-index:3}
+.tabela tbody tr:hover td:nth-child(-n+2),.tabela tbody tr:focus-visible td:nth-child(-n+2){background:var(--surface-2)}
 .tabela .vz{color:var(--muted);opacity:.6}
 @media (min-width:1000px){
   .topo,main{max-width:1440px}
@@ -400,6 +410,7 @@ function mostrarTela(id){
   if (id === 'telaResumo') renderResumo();
   try{ history.replaceState(null,'', id==='telaResumo' ? '#resumo' : '#'); }catch(e){}
   window.scrollTo(0,0);
+  if (id === 'telaPedidos') requestAnimationFrame(ajustarAlturaTabela);
 }
 
 /* ---------- lista ---------- */
@@ -495,7 +506,7 @@ function renderLista(){
 /* ---------- tabela (computador) ---------- */
 const COLUNAS = [
   ['num','#','r'], ['cliente','Cliente'], ['status','Status'], ['modelo','Modelo'], ['entrega','Chega em'],
-  ['perfil','Perfil'], ['data','Compra'], ['chegadaEst','Chegada est.'], ['rastreio','Rastreio'],
+  ['perfil','Perfil'], ['data','Compra'], ['chegadaEst','Chegada est.'], ['chegadaEf','Chegou'], ['rastreio','Rastreio'],
   ['custo','Custo','r'], ['preco','Venda','r'], ['margem','Margem','r']
 ];
 function renderTabela(f){
@@ -512,6 +523,7 @@ function renderTabela(f){
       <td><span class="stc">${esc(emojiStatus(p.status))} ${esc(nomeStatus(p.status)||'—')}</span></td>
       <td>${esc([p.modelo,p.cor].filter(Boolean).join(' ')) || vz}</td><td>${esc(p.entrega||'') || vz}</td><td>${esc(p.perfil||'') || vz}</td>
       <td class="num">${p.data ? dataBR(p.data) : vz}</td><td class="num">${p.chegadaEst ? (atrasado(p) ? `<span class="pill alerta" style="margin:0" title="Atrasado ${diasAtraso(p)} dias">${dataBR(p.chegadaEst)} · ${diasAtraso(p)}d</span>` : dataBR(p.chegadaEst)) : vz}</td>
+      <td class="num">${p.chegadaEf ? dataBR(p.chegadaEf) : vz}</td>
       <td class="num">${esc(p.rastreio||'') || vz}</td>
       <td class="r num">${p.custo!=null ? brl(custoTotal(p)) : vz}</td>
       <td class="r num">${p.preco!=null ? brl(p.preco) : (semPreco(p) ? '<span class="pill aviso-preco">sem preço</span>' : vz)}</td>
@@ -519,11 +531,21 @@ function renderTabela(f){
   }).join('');
   w.innerHTML = `<table class="tabela"><thead><tr>${COLUNAS.map(([k,rot,cl]) =>
     `<th class="${cl||''}"><button data-ordem="${k}" ${ordem.campo===k ? `data-dir="${ordem.dir>0?'↑':'↓'}"` : ''}>${rot}</button></th>`).join('')}</tr></thead><tbody>${linhas}</tbody></table>`;
+  ajustarAlturaTabela();
 }
+/* mantém a barra de rolagem horizontal sempre visível na tela */
+function ajustarAlturaTabela(){
+  const w = $('#tabelaWrap'); if (!w || !mqDesk.matches) return;
+  const topo = w.getBoundingClientRect().top + window.scrollY;
+  const barra = $('#barra'); const hBarra = barra && !barra.hidden ? barra.getBoundingClientRect().height : 0;
+  const reserva = hBarra + ($('#maisItens').hidden ? 16 : 72);
+  w.style.setProperty('--alt-tab', Math.max(240, window.innerHeight - topo - reserva) + 'px');
+}
+window.addEventListener('resize', ajustarAlturaTabela);
 $('#tabelaWrap').addEventListener('click', e => {
   const o = e.target.closest('[data-ordem]');
   if (o){ const k = o.dataset.ordem === 'num' ? 'linha' : o.dataset.ordem;
-    ordem = ordem.campo === k ? { campo:k, dir:-ordem.dir } : { campo:k, dir: ['linha','data','chegadaEst','custo','preco','margem'].includes(k) ? -1 : 1 };
+    ordem = ordem.campo === k ? { campo:k, dir:-ordem.dir } : { campo:k, dir: ['linha','data','chegadaEst','chegadaEf','custo','preco','margem'].includes(k) ? -1 : 1 };
     renderLista(); return; }
   const tr = e.target.closest('tr[data-linha]'); if (tr) abrirDetalhe(Number(tr.dataset.linha));
 });
